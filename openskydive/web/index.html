@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenSkydive — real-time computer-use console</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <div class="ambient" aria-hidden="true"></div>
+  <div id="app" class="app">
+    <!-- ───────────────────────────── Sidebar ───────────────────────────── -->
+    <aside class="sidebar">
+      <header class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none">
+            <path d="M24 5c-7.2 0-13 4.6-15.4 10.8 3.3 1.3 7 2 10.4 2 2.3-3.6 3.7-7.6 5-12.8Z" fill="url(#g1)"/>
+            <path d="M24 5c7.2 0 13 4.6 15.4 10.8-3.3 1.3-7 2-10.4 2-2.3-3.6-3.7-7.6-5-12.8Z" fill="url(#g2)"/>
+            <path d="M19 17.8c-1.8 4.4-2.8 9.2-3 14.2M29 17.8c1.8 4.4 2.8 9.2 3 14.2M24 17.8v10.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <path d="M24 28.4l8.4 13.6L24 38l-8.4 4 8.4-13.6Z" fill="#e2e8f0" stroke="#0b1120" stroke-width="1.2" stroke-linejoin="round"/>
+            <defs>
+              <linearGradient id="g1" x1="8" y1="5" x2="24" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#2dd4bf"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+              <linearGradient id="g2" x1="40" y1="5" x2="24" y2="18" gradientUnits="userSpaceOnUse"><stop stop-color="#a78bfa"/><stop offset="1" stop-color="#38bdf8"/></linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">OpenSkydive</div>
+          <div class="brand-sub">real-time computer use</div>
+        </div>
+        <span id="version-badge" class="badge subtle">v0.1.0</span>
+      </header>
+
+      <section class="status-card" id="status-card">
+        <div class="status-row">
+          <span id="state-dot" class="dot idle"></span>
+          <span id="state-label" class="state-label">Idle</span>
+          <span id="mode-badge" class="badge">Connecting</span>
+        </div>
+        <div class="status-meta">
+          <span id="provider-label">Scripted demo</span>
+          <span class="sep">·</span>
+          <span id="model-label">mock-scripted</span>
+        </div>
+        <div class="usage-row">
+          <span>Session usage</span>
+          <span id="usage-label" class="mono">0 tokens</span>
+        </div>
+        <div class="usage-bar"><div id="usage-fill" class="usage-fill"></div></div>
+        <div id="usage-sub" class="fineprint">Local token accounting · no screen or audio is stored</div>
+      </section>
+
+      <section class="composer-card">
+        <div class="section-label">Command</div>
+        <div class="task-input-wrap">
+          <textarea id="task-input" rows="3" placeholder="Tell OpenSkydive what to do…" spellcheck="false"></textarea>
+          <button id="task-mic" class="mic-btn" title="Voice input (Ctrl/⌘+D)" aria-label="Voice input">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+          </button>
+        </div>
+        <div id="voice-interim" class="voice-interim hidden"></div>
+        <div class="composer-actions">
+          <span class="hint" id="composer-hint">Enter to run · Shift+Enter newline</span>
+          <button id="run-btn" class="btn primary">Run <span class="arrow">▸</span></button>
+        </div>
+      </section>
+
+      <section class="chips-section">
+        <div class="section-label">Try a task</div>
+        <div id="quick-tasks" class="chips"></div>
+      </section>
+
+      <section class="side-card">
+        <div class="section-label">Safety policy</div>
+        <div id="policy-seg" class="segmented" role="group" aria-label="Safety policy">
+          <button type="button" data-policy="permissive">Permissive</button>
+          <button type="button" data-policy="balanced" class="active">Balanced</button>
+          <button type="button" data-policy="strict">Strict</button>
+        </div>
+        <p id="policy-desc" class="fineprint">Ask before sending, deleting, paying and system-changing actions.</p>
+      </section>
+
+      <section class="sessions-section">
+        <div class="section-label row"><span>Recent sessions</span><span id="session-count" class="count">0</span></div>
+        <div id="sessions-list" class="sessions-list"></div>
+      </section>
+
+      <footer class="sidebar-foot">
+        <div class="foot-links">
+          <a href="https://github.com/wr-web/openskydive" target="_blank" rel="noopener">GitHub</a>
+          <a href="https://github.com/wr-web/openskydive/blob/main/docs/REVERSE_ENGINEERING.md" target="_blank" rel="noopener">Teardown</a>
+          <a href="https://github.com/wr-web/openskydive/blob/main/docs/SAFETY.md" target="_blank" rel="noopener">Safety</a>
+        </div>
+        <p class="disclaimer">Independent open-source project. Not affiliated with OpenAI.</p>
+      </footer>
+    </aside>
+
+    <!-- ───────────────────────────── Stage ───────────────────────────── -->
+    <main class="stage">
+      <header class="stage-top">
+        <div class="live-meta">
+          <span class="live-pill"><span class="live-dot"></span>LIVE</span>
+          <span id="screen-dims" class="mono">— × —</span>
+          <span class="sep">·</span>
+          <span id="stream-stats" class="mono muted">awaiting frames…</span>
+        </div>
+        <div class="stage-actions">
+          <button id="resume-btn" class="btn primary small hidden" title="Hand mouse control back to OpenSkydive">Resume ▶</button>
+          <button id="clear-annotations-btn" class="btn ghost small" title="Clear annotations">Clear drawings</button>
+          <button id="voice-toggle-btn" class="btn ghost small" title="Toggle voice input (Ctrl/⌘+D)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+            Voice
+          </button>
+          <button id="settings-btn" class="btn ghost small" title="Settings">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+            Settings
+          </button>
+        </div>
+      </header>
+
+      <div class="viewport-shell">
+        <div id="viewport" class="viewport">
+          <img id="screen-img" alt="Live desktop stream" draggable="false">
+          <canvas id="overlay-canvas"></canvas>
+          <div id="screen-placeholder" class="screen-placeholder">
+            <div class="orbit"><span></span></div>
+            <p>Waiting for the screen stream…</p>
+          </div>
+          <div id="narration" class="narration hidden">
+            <span class="narration-dot"></span>
+            <span id="narration-text"></span>
+          </div>
+          <div id="listening-pill" class="listening-pill hidden">
+            <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <span id="listening-text">Listening…</span>
+            <button id="stop-listening-btn" class="pill-stop">stop</button>
+          </div>
+        </div>
+      </div>
+
+      <footer class="stage-bottom">
+        <div id="current-task" class="current-task">No active task — pick a suggestion or describe what you want.</div>
+        <div class="kbd-hints">
+          <span><kbd>Esc</kbd> <kbd>Esc</kbd> stop</span>
+          <span><kbd>Ctrl</kbd>+<kbd>D</kbd> voice</span>
+          <span><kbd>Ctrl</kbd>+<kbd>Space</kbd> focus</span>
+        </div>
+      </footer>
+    </main>
+
+    <!-- ───────────────────────────── Timeline ───────────────────────────── -->
+    <aside class="timeline-panel">
+      <header class="timeline-head">
+        <div>
+          <h2>Activity</h2>
+          <div id="timeline-sub" class="sub">Realtime action audit trail</div>
+        </div>
+        <button id="scroll-bottom-btn" class="icon-btn" title="Scroll to latest" aria-label="Scroll to latest">↓</button>
+      </header>
+      <div id="timeline" class="timeline"></div>
+      <div class="guide-composer">
+        <input id="guide-input" type="text" placeholder="Start a task to send guidance…" disabled autocomplete="off">
+        <button id="guide-send" class="btn primary small" disabled>Send</button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- ───────────────────────────── Settings modal ───────────────────────────── -->
+  <div id="settings-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal settings-card">
+      <div class="modal-head">
+        <div>
+          <h3 id="settings-title">Settings</h3>
+          <p class="sub">Choose where screen frames go. Keys are used only with the selected service.</p>
+        </div>
+        <button id="settings-close" class="icon-btn" aria-label="Close settings">✕</button>
+      </div>
+      <div class="settings-body">
+        <div class="settings-grid">
+          <label class="field span-2">
+            <span>Connection</span>
+            <select id="set-connection">
+              <option value="direct">Direct API or Codex CLI</option>
+              <option value="gateway">OpenSkydive gateway · team or local inference</option>
+            </select>
+          </label>
+          <label class="field span-2" data-route="gateway">
+            <span>Gateway URL</span>
+            <input id="set-gateway-url" type="text" placeholder="127.0.0.1:8780 or wss://team.example.com" autocomplete="off">
+          </label>
+          <label class="field" data-route="gateway">
+            <span>Gateway profile</span>
+            <select id="set-gateway-profile">
+              <option value="auto">Auto</option>
+              <option value="realtime">Realtime</option>
+              <option value="local-realtime">Local realtime</option>
+              <option value="low-latency">Low latency</option>
+              <option value="step">Step</option>
+            </select>
+          </label>
+          <label class="field" data-route="gateway">
+            <span>Gateway token</span>
+            <input id="set-gateway-token" type="password" placeholder="optional" autocomplete="new-password">
+          </label>
+          <div class="field" data-route="gateway">
+            <button id="gateway-test-btn" type="button" class="btn subtle small">Test gateway</button>
+          </div>
+          <label class="toggle" data-route="gateway">
+            <input type="checkbox" id="clear-gateway-token"><span>Forget token on save</span>
+          </label>
+          <div class="field span-2" id="gateway-status" data-route="gateway" role="status"></div>
+          <label class="field" data-route="direct">
+            <span>Model provider</span>
+            <select id="set-provider"></select>
+          </label>
+          <label class="field" data-route="model-id">
+            <span>Vision model ID</span>
+            <input id="set-model" type="text" list="model-list" placeholder="provider default" autocomplete="off">
+            <datalist id="model-list"></datalist>
+          </label>
+          <label class="toggle span-2" data-route="codex">
+            <input type="checkbox" id="set-codex-fast">
+            <span>Request Fast (optional). A blank model ID selects gpt-6.3-astra, which typically uses 2× the Standard allowance on Fast. Rates vary by ChatGPT plan.</span>
+          </label>
+          <label class="field span-2" data-route="model">
+            <span>Base URL · use your local server's /v1 URL for an OpenAI-compatible model</span>
+            <input id="set-base-url" type="text" placeholder="provider default" autocomplete="off">
+          </label>
+          <label class="field" data-route="model">
+            <span>API key</span>
+            <input id="set-api-key" type="password" placeholder="optional for local servers" autocomplete="new-password">
+          </label>
+          <label class="field" data-route="model">
+            <span>API key environment variable</span>
+            <input id="set-api-key-env" type="text" autocomplete="off">
+          </label>
+          <div class="field" data-route="model">
+            <button id="provider-test-btn" type="button" class="btn subtle small">Test &amp; list models</button>
+          </div>
+          <label class="toggle" data-route="model">
+            <input type="checkbox" id="clear-api-key"><span>Forget key on save</span>
+          </label>
+          <div class="field span-2" data-route="direct" id="api-key-status" role="status"></div>
+          <label class="field">
+            <span>Safety policy</span>
+            <select id="set-policy">
+              <option value="permissive">Permissive</option>
+              <option value="balanced">Balanced</option>
+              <option value="strict">Strict</option>
+              <option value="guide">Guide (read-only annotations)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Reasoning monitor (tier 2)</span>
+            <select id="set-monitor">
+              <option value="auto">Auto — escalate flagged actions</option>
+              <option value="off">Off — deterministic tier 1 only</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Action speed</span>
+            <select id="set-speed">
+              <option value="600">Deliberate</option>
+              <option value="1800">Balanced</option>
+              <option value="5000">Fast</option>
+              <option value="0">Instant</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Stream FPS</span>
+            <input id="set-fps" type="number" min="1" max="30" step="1">
+          </label>
+          <label class="field">
+            <span>Max steps</span>
+            <input id="set-max-steps" type="number" min="1" max="200" step="1">
+          </label>
+          <label class="field" data-route="tier">
+            <span>Latency tier mode</span>
+            <select id="set-tier-mode">
+              <option value="auto">Auto — L1 gate + L2 local + L3 escalate</option>
+              <option value="L1">L1 — fastest local, no escalate</option>
+              <option value="L2">L2 — local light-thinking action</option>
+              <option value="L3">L3 — external large model only</option>
+            </select>
+          </label>
+          <label class="field" data-route="tier">
+            <span>L2 latency budget (ms)</span>
+            <input id="set-tier-budget" type="number" min="50" max="60000" step="50">
+          </label>
+          <label class="field" data-route="tier">
+            <span>L2 base URL (local OpenAI-compatible)</span>
+            <input id="set-l2-url" type="text" placeholder="http://127.0.0.1:8000/v1">
+          </label>
+          <label class="field" data-route="tier">
+            <span>L2 model</span>
+            <input id="set-l2-model" type="text" placeholder="local-omni">
+          </label>
+          <label class="field" data-route="tier">
+            <span>L2 action format</span>
+            <select id="set-l2-format">
+              <option value="compact">Compact DSL (fastest)</option>
+              <option value="json">Training-aligned JSON</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Token budget (0 = unlimited)</span>
+            <input id="set-budget" type="number" min="0" step="1000">
+          </label>
+          <label class="field span-2">
+            <span>Custom instructions</span>
+            <textarea id="set-instructions" rows="2" placeholder="e.g. Use Mail for email. Always reply in Chinese."></textarea>
+          </label>
+          <div class="toggle-row span-2">
+            <label class="toggle"><input id="set-stream-actions" type="checkbox"><span>Execute actions while tokens stream</span></label>
+            <label class="toggle"><input id="set-memory" type="checkbox"><span>Remember user preferences ("Remember that…")</span></label>
+            <label class="toggle"><input id="set-takeover" type="checkbox"><span>Mouse-takeover pause (real desktop)</span></label>
+            <label class="toggle"><input id="set-vision-only" type="checkbox"><span>Vision only · use pixels without app launchers, shortcuts or control labels</span></label>
+            <label class="toggle"><input id="set-local-fast" type="checkbox"><span>L0 zero-screenshot local fast commands</span></label>
+            <label class="toggle"><input id="set-temporal" type="checkbox"><span>Temporal context · stream during actions with a realtime gateway</span></label>
+          </div>
+        </div>
+
+        <div class="memory-block">
+          <div class="section-label row"><span>Memory</span><button id="memory-clear-btn" class="btn subtle tiny">Reset memory</button></div>
+          <div id="memory-list" class="memory-list"></div>
+          <div class="memory-add">
+            <input id="memory-input" type="text" placeholder="Add something OpenSkydive should remember…" autocomplete="off">
+            <button id="memory-add-btn" class="btn subtle small">Add</button>
+          </div>
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button id="settings-cancel" class="btn subtle">Cancel</button>
+        <button id="settings-save" class="btn primary">Save settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ───────────────────────────── Approval modal ───────────────────────────── -->
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal confirm-card">
+      <div class="modal-head">
+        <span class="warn-badge">Approval required</span>
+        <button id="confirm-close" class="icon-btn" aria-label="Deny and close">✕</button>
+      </div>
+      <h3 id="confirm-title">Review this action</h3>
+      <div id="confirm-action" class="confirm-action"></div>
+      <p id="confirm-reason" class="confirm-reason"></p>
+      <div id="confirm-tiers" class="tier-list"></div>
+      <div class="modal-actions">
+        <button id="confirm-deny" class="btn subtle">Deny</button>
+        <button id="confirm-approve" class="btn danger-solid">Approve &amp; run</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="/static/app.js" type="module"></script>
+</body>
+</html>

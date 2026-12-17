@@ -1,0 +1,1 @@
+"""OpenSkydive Windows desktop edition."""

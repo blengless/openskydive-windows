@@ -1,0 +1,50 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local state
+.openskydive/
+*.db
+*.db-wal
+*.db-shm
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# Screenshots, secrets & local artefacts
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+kaggle.json
+*.log
+.DS_Store
+Thumbs.db
+
+# Training env & heavy outputs
+.venv-*/
+training/.venv-train/
+training/outputs/
+training/cache/
+training/colab_bundle.zip
+training/results/colab_*.json
+training/results/*.log
+training/results/smoke*.json
+training/data/**/__rollout_*.jpg
+
+training/data/mixed_*
+
+# Desktop Electron shell
+desktop/node_modules/
+desktop/dist/
