@@ -24,7 +24,7 @@ class Timeline:
         self.last_task = None
         self.last_step = 0
         self.failed = False
-        self.record('启动', version='Preview 10')
+        self.record('启动', version='v0.1.0 Preview')
 
     def begin(self, scope, speed, auto, strict):
         self.task = uuid4().hex[:10]

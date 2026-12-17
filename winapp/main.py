@@ -145,7 +145,7 @@ class Hud(QWidget):
         self.voice.review.connect(self.review)
         self.voice.active.connect(self.mic_status)
         self.tray=QSystemTrayIcon(QApplication.windowIcon(),self)
-        self.tray.setToolTip('OpenSkydive · Preview 10 · Ctrl + Alt + Space')
+        self.tray.setToolTip('OpenSkydive · v0.1.0 Preview · Ctrl + Alt + Space')
         menu=QMenu(self)
         menu.addAction('显示或收起',self.toggle)
         menu.addAction('开启 / 关闭语音',self.summon)

@@ -1,6 +1,6 @@
-# OpenSkydive · Windows 预览版 0.1 · Preview 10
+# OpenSkydive · Windows v0.1.0 Preview
 
-这是基于 wr-web/openskydive（5820e04，Apache-2.0）开发的非官方 Windows 客户端。Preview 10 提供源码和构建说明。请按下文构建或从源码运行。若已本机打包，先退出托盘中的旧版本，再打开生成的 `OpenSkydive.exe`。移动应用时复制整个目录，包括 `_internal`。退出请右击任务栏通知区域的蓝色图标。
+这是基于 wr-web/openskydive（5820e04，Apache-2.0）开发的非官方 Windows 客户端。此预览版提供源码和构建说明。请按下文构建或从源码运行。若已本机打包，先退出托盘中的旧版本，再打开生成的 `OpenSkydive.exe`。移动应用时复制整个目录，包括 `_internal`。退出请右击任务栏通知区域的蓝色图标。
 
 ## 第一次使用
 
@@ -41,7 +41,7 @@
 ```powershell
 uv venv --python 3.12 .venv
 uv pip install -r winapp\requirements.txt pytest
-.\build-windows.ps1 -OutputDir 'dist\preview-10'
+.\build-windows.ps1
 & .venv\Scripts\python.exe -m winapp.main
 ```
 
